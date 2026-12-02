@@ -203,7 +203,7 @@ function renderSidebar() {
   let h = `
     <button class="nav-item ${active('#/home')}" data-go="#/home"><span class="ico">${icon('home')}</span> الرئيسية</button>
     <button class="nav-item ${active('#/plan')}" data-go="#/plan"><span class="ico">${icon('calendar')}</span> خطة الأسبوع</button>
-    <div class="side-label">الأيام</div>`;
+    <div class="side-label">أجزاء المراجعة</div>`;
   BOOK.plan.forEach(d => {
     h += `<a class="day-link ${route === '#/day/' + d.day ? 'active' : ''}" href="#/day/${d.day}">
       <span class="day-dot">${arNum(d.day)}</span>
@@ -218,7 +218,7 @@ function renderSidebar() {
       <span class="cnt">${arNum(dayUnits(d.day).length)}</span></button>`;
   });
   h += `<div class="side-label">أدوات المذاكرة</div>
-    <button class="nav-item ${active('#/practical')}" data-go="#/practical"><span class="ico">${icon('flask')}</span> الجزء العملي <span class="cnt">${arNum(practicalUnits.length)}</span></button>
+    ${practicalUnits.length ? `<button class="nav-item ${active('#/practical')}" data-go="#/practical"><span class="ico">${icon('flask')}</span> الجزء العملي <span class="cnt">${arNum(practicalUnits.length)}</span></button>` : ''}
     <button class="nav-item ${active('#/glossary')}" data-go="#/glossary"><span class="ico">${icon('book')}</span> قاموس المصطلحات <span class="cnt">${arNum(GLOSSARY.length)}</span></button>
     <button class="nav-item ${active('#/cards')}" data-go="#/cards"><span class="ico">${icon('cards')}</span> بطاقات المراجعة</button>
     <button class="nav-item ${active('#/term-quiz')}" data-go="#/term-quiz"><span class="ico">${icon('lang')}</span> اختبار المصطلحات</button>
@@ -519,7 +519,7 @@ function viewHome() {
     </div>
   </div>
 
-  <h3 style="margin:26px 0 12px">الأيام السبعة</h3>
+  <h3 style="margin:26px 0 12px">أيام المراجعة (٥ أجزاء)</h3>
   <div class="grid g2">${BOOK.plan.map(dayCard).join('')}</div>
 
   <h3 style="margin:26px 0 12px">روابط سريعة</h3>
@@ -531,7 +531,7 @@ function viewHome() {
     <button class="card locked-card" style="text-align:right" data-lock="امتحانات جامعة دمياط"><span class="lock-chip">🔒 اشترك</span><h3>${icon('archive')} امتحانات جامعة دمياط</h3><p class="muted small" style="margin:0">${arNum(PAST_EXAMS.length)} نماذج (٢٠١٨–٢٠٢٦) مع تصحيح فوري.</p></button>` : `<button class="card" style="text-align:right" data-go="#/glossary"><h3>${icon('book')} قاموس المصطلحات</h3><p class="muted small" style="margin:0">${arNum(GLOSSARY.length)} مصطلح بالعربي والإنجليزي مع النطق.</p></button>
     <button class="card" style="text-align:right" data-go="#/cards"><h3>${icon('cards')} بطاقات المراجعة</h3><p class="muted small" style="margin:0">${arNum(due)} مستحقة اليوم من أصل ${arNum(GLOSSARY.length)}.</p></button>
     <button class="card" style="text-align:right" data-go="#/quizzes"><h3>${icon('quiz')} نقاط ضعفي</h3><p class="muted small" style="margin:0">${arNum(weak)} سؤال محفوظ — راجع اختبارات الوحدات.</p></button>
-    <button class="card" style="text-align:right" data-go="#/practical"><h3>${icon('flask')} الجزء العملي</h3><p class="muted small" style="margin:0">الأنسجة، الأدوات، والشرائح مع الصور.</p></button>
+    ${practicalUnits.length ? `<button class="card" style="text-align:right" data-go="#/practical"><h3>${icon('flask')} الجزء العملي</h3><p class="muted small" style="margin:0">الأنسجة، الأدوات، والشرائح مع الصور.</p></button>` : ''}
     <button class="card" style="text-align:right" data-go="#/past"><h3>${icon('archive')} امتحانات دمياط</h3><p class="muted small" style="margin:0">${arNum(PAST_EXAMS.length)} نماذج (٢٠١٨–٢٠٢٦) مع تصحيح فوري.</p></button>`}
   </div>`;
   bindGo();
@@ -555,7 +555,7 @@ function viewHome() {
 function viewPlan() {
   $('#view').innerHTML = `
   <div class="reader">
-    <h1>خطة الأسبوع</h1>
+    <h1>خطة المراجعة</h1>
     <p class="muted">${esc(BOOK.meta.planNote || 'سبعة أيام: شرح وفهم، ثم مراجعة نشطة، ثم حل أسئلة على كل جزئية. الوقت المقدّر ٣ ساعات يوميًا، ويمكن تقسيمه على فترتين.')}</p>
     <div class="grid" style="gap:14px;margin-top:18px">
       ${BOOK.plan.map(d => {
@@ -1712,7 +1712,7 @@ window.addEventListener('hashchange', () => {
 });
 hydrateStaticIcons();
 applySettings();
-if (!TRIAL && !localStorage.getItem('lamdonia_auth')) {
+if (!TRIAL && !FREE_MODE && !localStorage.getItem('lamdonia_auth')) {
   viewLogin();
 } else {
   renderSidebar();
@@ -1829,7 +1829,7 @@ const printAllBtn = document.createElement('button');
 printAllBtn.className = 'icon-btn'; printAllBtn.title = 'طباعة الكتاب كاملاً'; printAllBtn.innerHTML = icon('book');
 printAllBtn.onclick = () => printWholeBook();
 document.querySelector('.topbar')?.appendChild(printAllBtn);
-if (!TRIAL) {
+if (!TRIAL && !FREE_MODE) {
   const __logoutBtn = document.createElement('button');
   __logoutBtn.className = 'icon-btn';
   __logoutBtn.title = 'تسجيل خروج';
